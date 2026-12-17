@@ -288,7 +288,9 @@ export default function placekitAutocomplete(
   }
 
   // search and update suggestions
+  let latestSearch = 0;
   async function search() {
+    const searchId = ++latestSearch;
     userValue = null;
     const query = input.value;
     setState({
@@ -308,7 +310,7 @@ export default function placekitAutocomplete(
       maxResults: state.countryMode ? 20 : options.maxResults,
     })
       .then(({ results }) => {
-        setLoading(false);
+        if (searchId === latestSearch) setLoading(false);
         if (input.value !== query) return; // skip outdated
         suggestions = results;
         suggestionsList.innerHTML =
@@ -350,7 +352,10 @@ export default function placekitAutocomplete(
         popper.update();
         fireEvent('results', query, results);
       })
-      .catch((err) => fireEvent('error', err));
+      .catch((err) => {
+        if (searchId === latestSearch) setLoading(false);
+        fireEvent('error', err);
+      });
   }
 
   // update current country
